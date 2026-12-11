@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#09090B" />
+<link rel="manifest" href="manifest.json" />
+<title>CreatorAI Growth OS v3</title>
+<style>
+  :root {
+    --bg: #09090B;
+    --surface: #131318;
+    --surface-2: #1B1B22;
+    --border: #2A2A35;
+    --text: #FFFFFF;
+    --muted: #9B9BA8;
+    --accent: #E50914;
+    --accent-hover: #FF2430;
+    --accent-soft: rgba(229, 9, 20, 0.14);
+    --green: #22C55E;
+    --green-soft: rgba(34, 197, 94, 0.14);
+    --amber: #F59E0B;
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --blue: #3B82F6;
+    --blue-soft: rgba(59, 130, 246, 0.14);
+    --radius: 14px;
+    --nav-h: 64px;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(9, 9, 11, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand-logo {
+    width: 32px; height: 32px; border-radius: 9px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 14px; flex-shrink: 0;
+  }
+  .brand-title { font-size: 15px; font-weight: 800; line-height: 1.1; }
+  .brand-sub { font-size: 10px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  .channel-select-top {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 9px;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 700;
+    max-width: 132px;
+    outline: none;
+  }
+
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative; flex-shrink: 0;
+  }
+  .icon-btn.active { border-color: var(--accent); color: var(--accent); }
+  .notif-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    position: absolute; top: 4px; right: 4px; display: none;
+  }
+
+  /* Main */
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 12px 12px calc(var(--nav-h) + 28px);
+  }
+
+  .tab-view { display: none; animation: fadeIn 0.16s ease; }
+  .tab-view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 13px;
+  }
+
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 11px; flex-wrap: wrap;
+  }
+
+  .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: var(--accent-soft);
+    color: #FF6B72; border: 1px solid rgba(229, 9, 20, 0.35);
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--green-soft); color: #4ADE80; border-color: rgba(34, 197, 94, 0.35); }
+  .badge.warn { background: var(--amber-soft); color: #FCD34D; border-color: rgba(245, 158, 11, 0.35); }
+  .badge.blue { background: var(--blue-soft); color: #93C5FD; border-color: rgba(59, 130, 246, 0.35); }
+
+  /* Forms */
+  label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--muted); margin: 11px 0 5px;
+  }
+  label:first-child { margin-top: 0; }
+
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 76px; line-height: 1.45; }
+
+  .helper { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    border: none; border-radius: 10px; padding: 11px 15px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: transform 0.1s, opacity 0.15s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+  .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+  .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: var(--accent-soft); color: #FF6B72; border: 1px solid rgba(229,9,20,0.32); }
+  .btn-green { background: var(--green-soft); color: #4ADE80; border: 1px solid rgba(34,197,94,0.35); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  /* Stat boxes */
+  .stat-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; text-align: center;
+  }
+  .stat-val { font-size: 16px; font-weight: 800; color: #fff; }
+  .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Upload Zones */
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 12px;
+    background: var(--surface-2); padding: 18px 12px; text-align: center;
+    position: relative; cursor: pointer;
+  }
+  .upload-zone.active-file { border-color: var(--accent); background: rgba(229,9,20,0.06); }
+  .upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer;
+  }
+
+  /* Alerts & Loaders */
+  .alert {
+    padding: 11px 13px; border-radius: 10px; font-size: 13px;
+    line-height: 1.45; margin-bottom: 12px; display: none;
+  }
+  .alert.warn { background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.35); color: #FCD34D; }
+  .alert.error { background: var(--accent-soft); border: 1px solid rgba(229,9,20,0.4); color: #FF8A90; }
+  .alert.info { background: var(--blue-soft); border: 1px solid rgba(59,130,246,0.35); color: #93C5FD; }
+
+  .loader {
+    display: none; text-align: center; padding: 18px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); margin-bottom: 13px;
+  }
+  .spinner {
+    width: 28px; height: 28px; border: 3px solid var(--border);
+    border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 0.8s linear infinite; margin: 0 auto 9px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Video Cards */
+  .video-card {
+    display: flex; gap: 10px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px; margin-bottom: 9px; align-items: flex-start;
+  }
+  .video-thumb {
+    width: 104px; height: 60px; border-radius: 7px;
+    object-fit: cover; background: #000; flex-shrink: 0;
+  }
+  .video-info { flex: 1; min-width: 0; }
+  .video-title {
+    font-size: 13px; font-weight: 700; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .video-meta { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .item-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px; margin-bottom: 8px;
+  }
+  .item-title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .item-sub { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: var(--surface-2); border: 1px solid var(--border);
+    color: #fff; padding: 6px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--accent); border-color: var(--accent); }
+
+  .divider { height: 1px; background: var(--border); margin: 13px 0; }
+
+  .kb-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px; margin-bottom: 8px;
+  }
+  .kb-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
+  .kb-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kb-meta { font-size: 11px; color: var(--muted); }
+
+  .pre-box {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px; font-size: 13px;
+    line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: #EAEAF2;
+  }
+
+  /* ===================== AI CHAT TAB STYLES ===================== */
+  .chat-context-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .context-pills {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px;
+  }
+  .ctx-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .ctx-pill.live {
+    background: var(--green-soft); border-color: rgba(34,197,94,0.35); color: #4ADE80;
+  }
+
+  .chat-feed {
+    display: flex; flex-direction: column; gap: 10px;
+    min-height: 240px;
+    padding-bottom: 115px;
+  }
+
+  .chat-bubble {
+    max-width: 92%;
+    padding: 11px 13px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .chat-bubble.user {
+    align-self: flex-end;
+    background: var(--accent);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-bubble.ai {
+    align-self: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: #F2F2F7;
+    border-bottom-left-radius: 4px;
+  }
+  .chat-bubble.ai ul { margin: 6px 0; padding-left: 18px; }
+  .chat-bubble.ai li { margin-bottom: 4px; }
+  .chat-bubble-footer {
+    margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; justify-content: flex-end; gap: 6px;
+  }
+  .chat-att-tag {
+    display: inline-block; font-size: 11px; background: rgba(0,0,0,0.28);
+    padding: 3px 8px; border-radius: 6px; margin-bottom: 6px;
+  }
+
+  .chat-composer {
+    position: fixed;
+    bottom: var(--nav-h);
+    left: 0; right: 0;
+    background: rgba(13, 13, 18, 0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 10px;
+    z-index: 65;
+  }
+  .chat-composer-inner {
+    max-width: 720px; margin: 0 auto;
+  }
+  .chat-att-preview {
+    display: none; align-items: center; justify-content: space-between;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 9px; margin-bottom: 6px; font-size: 12px;
+  }
+  .chat-input-row {
+    display: flex; align-items: flex-end; gap: 7px;
+  }
+  .chat-textarea {
+    flex: 1; min-height: 40px; max-height: 110px;
+    padding: 9px 12px; border-radius: 20px;
+    resize: none; font-size: 14px;
+  }
+  .chat-send-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--accent); color: #fff; border: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .chat-send-btn:disabled { opacity: 0.45; }
+
+  /* Bottom Navigation (5 Spacious Tabs) */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h);
+    background: rgba(13, 13, 18, 0.98); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(5, 1fr); z-index: 70;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font-size: 10px; font-weight: 700; cursor: pointer; font-family: inherit;
+    padding: 4px 2px;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 20px; height: 20px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: calc(var(--nav-h) + 68px); left: 50%;
+    transform: translateX(-50%) translateY(18px);
+    background: #fff; color: #09090B; padding: 9px 15px;
+    border-radius: 999px; font-size: 12px; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+    z-index: 120; box-shadow: 0 8px 24px rgba(0,0,0,0.5); white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .toggle-cb { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">&#9654;</div>
+    <div style="min-width:0;">
+      <div class="brand-title">CreatorAI OS</div>
+      <div class="brand-sub" id="topKbStatus">0 Videos &bull; 0 KB</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <select id="topChannelSelect" class="channel-select-top" onchange="switchChannel(this.value)"></select>
+    <button class="icon-btn" id="nav-connect-btn" title="Connect & Settings" onclick="switchTab('connect')">
+      <span class="notif-dot" id="connectDot"></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div id="globalAlert" class="alert warn"></div>
+
+  <!-- ================= TAB 1: CHANNEL AI CHAT (ASK ANYTHING) ================= -->
+  <section id="tab-chat" class="tab-view active">
+    <div class="chat-context-bar">
+      <div class="row-between">
+        <div style="font-size:13px; font-weight:800;">Channel AI Manager (Ask Anything)</div>
+        <div class="row" style="gap:6px;">
+          <button class="btn btn-secondary btn-sm" onclick="syncMyChannel()">Sync YT</button>
+          <button class="btn btn-danger btn-sm" onclick="clearChatHistory()">Clear</button>
+        </div>
+      </div>
+      <div class="context-pills" id="chatContextPills"></div>
+      <div class="row-between" style="margin-top:8px;">
+        <label style="margin:0; display:flex; align-items:center; gap:6px; color:var(--text); cursor:pointer;">
+          <input type="checkbox" id="chatIncludePdfs" class="toggle-cb" checked />
+          <span style="font-size:11.5px;">Chat mein active PDFs attach rakho</span>
+        </label>
+        <span style="font-size:11px; color:var(--muted);">Screenshot / Video attach: &#128206;</span>
+      </div>
+    </div>
+
+    <div class="chips" id="chatQuickPrompts" style="margin-bottom:10px;">
+      <span class="chip" onclick="sendQuickPrompt('Mere synced channel stats aur recent videos ka full A-to-Z analysis karo aur batao growth kyon ruki hai.')">Channel Full Analysis</span>
+      <span class="chip" onclick="sendQuickPrompt('Mere sabse best aur sabse kam chalne wale videos ko compare karo aur batao mujhe kya change karna chahiye.')">Best vs Worst Videos</span>
+      <span class="chip" onclick="sendQuickPrompt('Mere competitor outliers aur channel style ke hisaab se aaj ka 1 viral USA Short script aur hook likh kar do.')">Write Viral Short Script</span>
+      <span class="chip" onclick="sendQuickPrompt('Agle 7 din ka content plan banao jisse USA audience aur retention dono badhein.')">7-Day USA Plan</span>
+    </div>
+
+    <div id="chatError" class="alert error"></div>
+
+    <div id="chatFeed" class="chat-feed"></div>
+  </section>
+
+  <!-- Fixed Chat Composer (visible only on Chat tab) -->
+  <div id="chatComposer" class="chat-composer">
+    <div class="chat-composer-inner">
+      <div id="chatAttPreview" class="chat-att-preview">
+        <span id="chatAttName" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+        <button class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="clearChatAttachment()">Remove</button>
+      </div>
+      <div class="chat-input-row">
+        <label class="icon-btn" style="margin:0; border-radius:50%; width:40px; height:40px;" title="Attach YT Studio Screenshot or Short Video">
+          <input type="file" id="chatFileInput" accept="image/*,video/*" style="display:none;" />
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+          </svg>
+        </label>
+        <textarea id="chatInput" class="chat-textarea" rows="1" placeholder="Apne channel ke baare mein kuch bhi pucho..."></textarea>
+        <button id="chatSendBtn" class="chat-send-btn" onclick="sendChatMessage()">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TAB 2: OUTLIERS & DAILY VIRAL IDEAS ================= -->
+  <section id="tab-outliers" class="tab-view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Niche Competitor Tracker</div>
+        <span class="badge" id="compCountBadge">0 Creators</span>
+      </div>
+      <div class="helper" style="margin-top:0; margin-bottom:9px;">
+        Apni niche ke YouTubers add karo (jaise <code>@handle</code> ya URL). App unke outlier viral videos nikaal kar daily USA ideas dega.
+      </div>
+      <div class="row">
+        <input type="text" id="newCompInput" style="flex:1;" placeholder="@competitorhandle ya YouTube Channel URL" />
+        <button class="btn btn-secondary" onclick="addCompetitor()">+ Add</button>
+      </div>
+      <div id="competitorsList" style="margin-top:10px;"></div>
+
+      <div class="divider"></div>
+      <div class="row-between" style="margin-bottom:10px;">
+        <div class="chips" id="outlierFilterChips">
+          <span class="chip active" onclick="setOutlierFilter('all', this)">All</span>
+          <span class="chip" onclick="setOutlierFilter('shorts', this)">Shorts (&le;60s)</span>
+          <span class="chip" onclick="setOutlierFilter('long', this)">Long</span>
+        </div>
+        <select id="outlierMinMult" style="width:auto; padding:5px 9px; font-size:12px;" onchange="renderOutliersList()">
+          <option value="1.5">Min 1.5x</option>
+          <option value="2" selected>Min 2x</option>
+          <option value="3">Min 3x</option>
+          <option value="5">Min 5x</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <button class="btn btn-primary" id="scanOutliersBtn" onclick="scanAllOutliers()">Scan Live Outliers</button>
+        <button class="btn btn-green" id="genDailyIdeasBtn" onclick="generateDailyIdeas()">AI Daily Ideas</button>
+      </div>
+    </div>
+
+    <div id="outlierError" class="alert error"></div>
+    <div id="outlierLoader" class="loader">
+      <div class="spinner"></div>
+      <div id="outlierLoaderText" style="font-weight:700; font-size:14px;">Scanning YouTube...</div>
+      <div class="helper" id="outlierLoaderSub">Median views aur outlier scores calculate ho rahe hain</div>
+    </div>
+
+    <div id="dailyIdeasWrap" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Today's USA Viral Ideas</div>
+          <span class="badge ok" id="dailyIdeasDate">Today</span>
+        </div>
+        <div id="dailyIdeasList"></div>
+      </div>
+    </div>
+
+    <div class="card" id="outliersResultCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">Top Outlier Viral Videos</div>
+        <span class="badge blue" id="outliersFoundCount">0 Found</span>
+      </div>
+      <div id="outliersList"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: CHANNEL AUDIT ================= -->
+  <section id="tab-audit" class="tab-view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">My Channel Live Dashboard</div>
+        <button class="btn btn-secondary btn-sm" onclick="syncMyChannel()">Sync Channel</button>
+      </div>
+      <div id="myChannelSummary" class="helper" style="margin-top:0;">
+        Upar Gear icon (&#9881;) par tap karke apna YouTube Channel Handle aur YouTube API Key save karo.
+      </div>
+      <div id="myChannelStatsGrid" class="grid-3" style="display:none; margin-top:10px;">
+        <div class="stat-box"><div class="stat-val" id="statSubs">-</div><div class="stat-lbl">Subscribers</div></div>
+        <div class="stat-box"><div class="stat-val" id="statViews">-</div><div class="stat-lbl">Total Views</div></div>
+        <div class="stat-box"><div class="stat-val" id="statVids">-</div><div class="stat-lbl">Videos</div></div>
+      </div>
+      <div id="oauthStatsBanner" class="alert info" style="margin-top:10px; margin-bottom:0;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">A-to-Z Audit: Video Viral Kyon Nahi Hua?</div>
+        <span class="badge">AI Coach</span>
+      </div>
+      <label for="auditVideoSelect">Apne Channel Ka Video Chuno</label>
+      <select id="auditVideoSelect" onchange="onAuditVideoPick()">
+        <option value="">-- Sync channel ya manually enter karein --</option>
+      </select>
+
+      <label for="auditManualTitle">Video Title & Metrics (Views, CTR %, Avg Duration, Swiped Away %)</label>
+      <textarea id="auditManualTitle" placeholder="Title + YT Studio metrics yahan paste karo ya upar se video chuno..."></textarea>
+
+      <label>YouTube Studio Screenshot (CTR / Retention Graph padhne ke liye)</label>
+      <div class="upload-zone" id="studioShotZone">
+        <input type="file" id="studioShotInput" accept="image/*" />
+        <div style="font-size:13px; font-weight:700;" id="studioShotLabel">Tap to Upload YT Studio Screenshot (Optional)</div>
+      </div>
+
+      <label>Actual Video File (Frame-by-Frame Hook Audit - Optional, &lt;18MB fast)</label>
+      <div class="upload-zone" id="auditVideoZone">
+        <input type="file" id="auditVideoFileInput" accept="video/*" />
+        <div style="font-size:13px; font-weight:700;" id="auditVideoFileLabel">Tap to Upload Video (Optional)</div>
+      </div>
+
+      <div style="margin-top:13px;">
+        <button class="btn btn-primary" id="runAuditBtn" onclick="runViralAudit()">Diagnose & Fix Plan Banao (A to Z)</button>
+      </div>
+    </div>
+
+    <div id="auditError" class="alert error"></div>
+    <div id="auditLoader" class="loader">
+      <div class="spinner"></div>
+      <div id="auditLoaderText" style="font-weight:700; font-size:14px;">Running A-to-Z Audit...</div>
+      <div class="helper" id="auditLoaderSub">Brain PDFs & USA benchmarks apply ho rahe hain</div>
+    </div>
+
+    <div id="auditResultWrap" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Diagnosis Report</div>
+          <span class="badge warn" id="auditScoreBadge">Score</span>
+        </div>
+        <div id="auditReportContent"></div>
+      </div>
+    </div>
+
+    <div class="card" id="myVideosListCard" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">Recent Channel Videos</div>
+        <span class="badge blue" id="myVidsCount">0</span>
+      </div>
+      <div id="myVideosList"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: SEO STUDIO ================= -->
+  <section id="tab-seo" class="tab-view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Video SEO Generator</div>
+        <span class="badge ok" id="seoBrainBadge">Brain Ready</span>
+      </div>
+
+      <div class="upload-zone" id="seoVideoZone">
+        <input type="file" id="seoVideoInput" accept="video/*" />
+        <div style="font-size:14px; font-weight:700;" id="seoVideoLabel">Tap to Select Video (MP4 / MOV)</div>
+        <div class="helper">Shorts (&lt;18MB) fast inline &bull; Long videos Files API</div>
+      </div>
+      <div id="seoVideoMeta" class="row-between" style="display:none; margin-top:8px;">
+        <span class="helper" id="seoVideoInfo" style="margin:0;"></span>
+        <button class="btn btn-danger btn-sm" onclick="clearSeoVideo()">Remove</button>
+      </div>
+
+      <label for="seoScriptInput">Script / Video Topic / Extra Hint</label>
+      <textarea id="seoScriptInput" placeholder="Video ka topic, hook ya script yahan likho..."></textarea>
+
+      <label for="seoFormatSelect">Video Format</label>
+      <select id="seoFormatSelect">
+        <option value="YouTube Shorts (Vertical, USA High-Retention)">YouTube Shorts (USA Focus)</option>
+        <option value="Long-Form YouTube Video (USA High-CTR + Search)">Long-Form YouTube Video (USA Focus)</option>
+      </select>
+
+      <div style="margin-top:13px;">
+        <button class="btn btn-primary" id="genSeoBtn" onclick="generateFullSEO()">Generate Titles, Description, Tags &amp; Hashtags</button>
+      </div>
+    </div>
+
+    <div id="seoError" class="alert error"></div>
+    <div id="seoLoader" class="loader">
+      <div class="spinner"></div>
+      <div id="seoLoaderText" style="font-weight:700; font-size:14px;">Generating USA-Optimized SEO...</div>
+      <div class="helper" id="seoLoaderSub">Trained rules + PDFs + Transcripts apply ho rahe hain</div>
+    </div>
+
+    <div id="seoResultWrap" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Trained Viral Titles</div>
+          <span class="badge ok">Tap &#9733; to Train</span>
+        </div>
+        <div id="seoTitlesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Trained SEO Description</div>
+          <button class="btn btn-secondary btn-sm" onclick="copyById('seoDescOut', 'Description copied!')">Copy</button>
+        </div>
+        <div class="pre-box" id="seoDescOut"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Tags <span id="seoTagsCount" class="helper" style="margin:0;">(0/500)</span></div>
+          <button class="btn btn-secondary btn-sm" onclick="copyById('seoTagsOut', 'Tags copied!')">Copy Tags</button>
+        </div>
+        <div class="pre-box" id="seoTagsOut"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Hashtags &amp; Pinned Comment</div>
+          <button class="btn btn-secondary btn-sm" onclick="copySeoHashtags()">Copy Hashtags</button>
+        </div>
+        <div class="chips" id="seoHashtagsOut" style="margin-bottom:10px;"></div>
+        <div class="pre-box" id="seoPinnedOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 5: BRAIN (PDFs, TRANSCRIPTS, TRAINING & CHANNELS) ================= -->
+  <section id="tab-brain" class="tab-view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Channel Manager (Switch Everything)</div>
+        <button class="btn btn-secondary btn-sm" onclick="createChannel()">+ New Channel</button>
+      </div>
+      <div class="helper" style="margin-top:0; margin-bottom:8px;">
+        Har channel ki apni alag AI Chat, YouTube data, competitors, PDFs, transcripts aur training memory hoti hai.
+      </div>
+      <select id="brainChannelSelect" onchange="switchChannel(this.value)"></select>
+      <div class="row" style="margin-top:9px;">
+        <button class="btn btn-secondary btn-sm" onclick="renameChannel()">Rename</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteChannel()">Delete Channel</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Knowledge Base (PDFs &amp; YT Transcripts)</div>
+        <span class="badge blue" id="kbActiveBadge">0 Active</span>
+      </div>
+      <div class="upload-zone" id="pdfUploadZone">
+        <input type="file" id="pdfFileInput" accept=".pdf,.txt,.md,.srt" multiple />
+        <div style="font-size:13px; font-weight:700;">+ Upload PDF / TXT / SRT Knowledge File</div>
+        <div class="helper">Stored safely in device IndexedDB (up to ~12 MB per PDF)</div>
+      </div>
+
+      <div class="divider"></div>
+      <label for="trTitle">Add YouTube Video Transcript / Strategy Notes</label>
+      <input type="text" id="trTitle" placeholder="Source Name (e.g., Retention Secrets Transcript)" />
+      <label for="trUrl">YouTube URL (Optional)</label>
+      <input type="text" id="trUrl" placeholder="https://youtube.com/watch?v=..." />
+      <label for="trText">Paste Transcript or Notes</label>
+      <textarea id="trText" placeholder="Transcript ya notes yahan paste karo..."></textarea>
+      <div style="margin-top:9px;">
+        <button class="btn btn-secondary" style="width:100%;" onclick="addTranscriptKnowledge()">+ Save Transcript to AI Brain</button>
+      </div>
+
+      <div class="divider"></div>
+      <div id="kbList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Channel Training Rules (USA + All)</div>
+        <span class="badge ok">Auto-Saved</span>
+      </div>
+      <label for="ruleNiche">Niche, Style &amp; USA Audience Persona</label>
+      <input type="text" id="ruleNiche" placeholder="e.g., USA Self-improvement stickman animations" oninput="saveChannelRules()" />
+      <label for="ruleLanguage">Language &amp; Tone</label>
+      <input type="text" id="ruleLanguage" placeholder="e.g., Sharp American English, punchy, zero fluff" oninput="saveChannelRules()" />
+      <label for="ruleTitle">Title Training Rules</label>
+      <textarea id="ruleTitle" placeholder="Title length, curiosity style, Do's & Don'ts..." oninput="saveChannelRules()"></textarea>
+      <label for="ruleDesc">Description Training Rules &amp; Template</label>
+      <textarea id="ruleDesc" placeholder="Description structure, CTA, hashtags..." oninput="saveChannelRules()"></textarea>
+      <label for="ruleTags">Tags, Hashtags &amp; Audit Benchmarks</label>
+      <textarea id="ruleTags" placeholder="US search tags rules + target retention..." oninput="saveChannelRules()"></textarea>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Trained Winning Examples</div>
+        <span class="badge" id="exCountBadge">0 Saved</span>
+      </div>
+      <label for="exTopic">Topic / Premise</label>
+      <input type="text" id="exTopic" placeholder="Video premise..." />
+      <label for="exTitle">Winning Title</label>
+      <input type="text" id="exTitle" placeholder="Winning title..." />
+      <label for="exDesc">Winning Description Style (Optional)</label>
+      <textarea id="exDesc" style="min-height:56px;" placeholder="Sample description..."></textarea>
+      <label for="exTags">Winning Tags &amp; Hashtags</label>
+      <input type="text" id="exTags" placeholder="tags | #hashtags" />
+      <div style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="addTrainingExample()">+ Save Example</button>
+      </div>
+      <div class="divider"></div>
+      <div id="examplesList"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 6 (TOP GEAR): CONNECT & SETTINGS ================= -->
+  <section id="tab-connect" class="tab-view">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">1. Gemini AI Key (Required)</div>
+        <span class="badge" id="geminiBadge">Not Set</span>
+      </div>
+      <label for="geminiKeyInput">Google Gemini API Key</label>
+      <input type="password" id="geminiKeyInput" placeholder="AIzaSy..." />
+      <label for="modelSelect">Gemini Model</label>
+      <select id="modelSelect" onchange="saveGlobalSettings()">
+        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Recommended)</option>
+        <option value="gemini-3.8-flash">Gemini 3.8 Flash</option>
+        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+        <option value="custom">Custom Model ID...</option>
+      </select>
+      <div id="customModelBox" style="display:none; margin-top:8px;">
+        <input type="text" id="customModelInput" placeholder="e.g., gemini-4-hydrogen" oninput="saveGlobalSettings()" />
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveGlobalSettings(true)">Save Gemini Setup</button>
+        <button class="btn btn-secondary" onclick="togglePass('geminiKeyInput')">Show</button>
+      </div>
+      <div class="helper">Free key: <b>aistudio.google.com/apikey</b></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">2. YouTube Connection (Live Channel Access)</div>
+        <span class="badge" id="ytApiBadge">Not Set</span>
+      </div>
+      <label for="ytApiKeyInput">YouTube Data API v3 Key</label>
+      <input type="password" id="ytApiKeyInput" placeholder="AIzaSy... (from Google Cloud Console)" />
+      <label for="myChannelHandleInput">Active Channel Handle / ID (Profile: <span id="connectChName"></span>)</label>
+      <input type="text" id="myChannelHandleInput" placeholder="@YourChannelHandle ya UCxxxxxxxx..." />
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveYouTubeSetup()">Save &amp; Sync Channel</button>
+        <button class="btn btn-secondary" onclick="togglePass('ytApiKeyInput')">Show</button>
+      </div>
+      <div class="helper">Sync hone ke baad AI Chat ko tumhare channel ke stats aur saare recent videos ka live context mil jayega.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">3. Private Analytics (OAuth Optional)</div>
+        <span class="badge" id="oauthBadge">Not Connected</span>
+      </div>
+      <div class="helper" style="margin-top:0; margin-bottom:8px;">
+        Watch Time, Avg View % aur US Country data ke liye OAuth Web Client ID dalein. (Sirf HTTPS hosted PWA par chalta hai; APK mein YT Studio screenshot direct AI Chat mein bhej sakte ho.)
+      </div>
+      <label for="oauthClientIdInput">Google OAuth 2.0 Web Client ID</label>
+      <input type="text" id="oauthClientIdInput" placeholder="123456789-xxxx.apps.googleusercontent.com" oninput="saveGlobalSettings()" />
+      <div class="row" style="margin-top:10px;">
+        <button class="btn btn-green" style="flex:1;" onclick="connectYouTubeOAuth()">Connect YouTube Analytics (OAuth)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Backup &amp; Restore</div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-secondary" onclick="exportBackup()">Export JSON</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importJsonInput').click()">Import JSON</button>
+        <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 5-Tab Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-chat" onclick="switchTab('chat')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    AI Chat
+  </button>
+  <button class="nav-btn" id="nav-outliers" onclick="switchTab('outliers')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+    Outliers
+  </button>
+  <button class="nav-btn" id="nav-audit" onclick="switchTab('audit')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    Audit
+  </button>
+  <button class="nav-btn" id="nav-seo" onclick="switchTab('seo')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    SEO
+  </button>
+  <button class="nav-btn" id="nav-brain" onclick="switchTab('brain')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v2h2a2 2 0 0 1 2 2v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a2 2 0 0 1 2-2h2V6a4 4 0 0 1 4-4z"/></svg>
+    Brain
+  </button>
+</nav>
+
+<div id="toast" class="toast">Done</div>
+
+<script>
+/* ===================== STATE & STORAGE ===================== */
+const STATE_KEY = "creator_ai_growth_os_v2"; // Keeps existing v2 saved data automatically!
+const IDB_NAME = "CreatorAI_Knowledge_DB";
+const IDB_STORE = "kb_items";
+
+const DEFAULT_STATE = {
+  geminiKey: "",
+  ytApiKey: "",
+  oauthClientId: "",
+  model: "gemini-4-hydrogen",
+  customModel: "",
+  activeChannelId: "ch_1",
+  channels: [
+    {
+      id: "ch_1",
+      name: "USA Motivation Channel",
+      ytHandle: "",
+      ytChannelId: "",
+      ytChannelInfo: null,
+      myVideos: [],
+      competitors: [],
+      cachedOutliers: [],
+      dailyIdeas: null,
+      chatHistory: [],
+      rules: {
+        niche: "USA Self-Improvement, Discipline & Stickman Motivational Storytelling",
+        language: "Punchy American English (Short sentences, high retention, zero fluff)",
+        title: "Keep titles under 45 characters. High curiosity, stark contrast, bold psychological hook. Avoid spammy emojis.",
+        desc: "Line 1: Strong hook repeating core keyword. Lines 2-3: Crisp takeaway for USA viewers. Short CTA + 3 focused hashtags.",
+        tags: "15-20 high-search US keywords under 480 chars total. Audit benchmarks: Shorts >75% Viewed vs Swiped, >95% Avg View %."
+      },
+      examples: [
+        {
+          id: "ex_1",
+          topic: "Two people share the same dream; one builds daily discipline, the other falls for distractions.",
+          title: "Same Dream. Different Choices.",
+          desc: "Two people start with the exact same goal. Only one beats daily distraction. Watch how small choices compound.",
+          tags: "discipline motivation, self improvement shorts, mindset shift | #discipline #mindset #shorts"
+        }
+      ]
+    }
+  ]
+};
+
+let state = loadState();
+let kbItems = [];
+let dbPromise = null;
+let oauthAccessToken = null;
+let oauthAnalyticsMap = {};
+let oauthGeoSummary = "";
+let outlierFilter = "all";
+let currentTab = "chat";
+
+// Transient files
+let chatAttachmentFile = null;
+let seoVideoFile = null;
+let studioShotFile = null;
+let auditVideoFile = null;
+let lastSeoResult = null;
+let chatSending = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const parsed = JSON.parse(raw);
+    if (!parsed.channels || !parsed.channels.length) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    parsed.channels.forEach(c => {
+      if (!Array.isArray(c.chatHistory)) c.chatHistory = [];
+    });
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), parsed);
+  } catch (e) {
+    return JSON.parse(JSON.stringify(DEFAULT_STATE));
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch (e) {
+    showToast("Storage full: " + e.message);
+  }
+}
+
+function getCh() {
+  let ch = state.channels.find(c => c.id === state.activeChannelId);
+  if (!ch) {
+    ch = state.channels[0];
+    state.activeChannelId = ch.id;
+  }
+  if (!Array.isArray(ch.chatHistory)) ch.chatHistory = [];
+  return ch;
+}
+
+/* ===================== INDEXEDDB ===================== */
+function openKB() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  return dbPromise;
+}
+
+async function loadAllKB() {
+  try {
+    const db = await openKB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const req = tx.objectStore(IDB_STORE).getAll();
+      req.onsuccess = () => { kbItems = req.result || []; resolve(kbItems); };
+      req.onerror = () => reject(req.error);
+    });
+  } catch (e) {
+    kbItems = [];
+    return [];
+  }
+}
+
+async function putKBItem(item) {
+  const db = await openKB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(item);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function removeKBItem(id) {
+  const db = await openKB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function getChannelKB(channelId) {
+  return kbItems.filter(k => k.channelId === channelId);
+}
+
+/* ===================== UTILS ===================== */
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => t.classList.remove("show"), 2300);
+}
+
+function escapeHtml(s) {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderLiteMarkdown(raw) {
+  let s = escapeHtml(raw || "");
+  s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/`([^`]+)`/g, '<code style="background:rgba(255,255,255,0.1);padding:1px 5px;border-radius:4px;">$1</code>');
+  const lines = s.split("\n");
+  let out = [];
+  let inList = false;
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (/^[-*]\s+/.test(trimmed)) {
+      if (!inList) { out.push("<ul>"); inList = true; }
+      out.push("<li>" + trimmed.replace(/^[-*]\s+/, "") + "</li>");
+    } else {
+      if (inList) { out.push("</ul>"); inList = false; }
+      if (/^#{1,3}\s+/.test(trimmed)) {
+        out.push('<div style="font-weight:800; margin-top:8px; color:#fff;">' + trimmed.replace(/^#{1,3}\s+/, "") + "</div>");
+      } else if (trimmed === "") {
+        out.push("<br/>");
+      } else {
+        out.push("<div>" + line + "</div>");
+      }
+    }
+  });
+  if (inList) out.push("</ul>");
+  return out.join("");
+}
+
+function fmtNum(n) {
+  n = Number(n || 0);
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+  return String(n);
+}
+
+function copyText(text, label) {
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(label || "Copied!")).catch(() => fallbackCopy(text, label));
+  } else {
+    fallbackCopy(text, label);
+  }
+}
+
+function fallbackCopy(text, label) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); showToast(label || "Copied!"); } catch (e) { showToast("Copy manually"); }
+  document.body.removeChild(ta);
+}
+
+function copyById(elId, label) { copyText(document.getElementById(elId).textContent, label); }
+
+function togglePass(id) {
+  const el = document.getElementById(id);
+  el.type = el.type === "password" ? "text" : "password";
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("nav-connect-btn").classList.remove("active");
+
+  document.getElementById("tab-" + tab).classList.add("active");
+  const navBtn = document.getElementById("nav-" + tab);
+  if (navBtn) navBtn.classList.add("active");
+  if (tab === "connect") document.getElementById("nav-connect-btn").classList.add("active");
+
+  document.getElementById("chatComposer").style.display = tab === "chat" ? "block" : "none";
+  if (tab === "chat") {
+    setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 60);
+  } else {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => { const s = r.result; const i = s.indexOf(","); resolve(i >= 0 ? s.slice(i + 1) : s); };
+    r.onerror = () => reject(new Error("File read failed"));
+    r.readAsDataURL(file);
+  });
+}
+
+function parseIsoDurationSec(iso) {
+  if (!iso) return 0;
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  if (!m) return 0;
+  return (parseInt(m[1] || 0, 10) * 3600) + (parseInt(m[2] || 0, 10) * 60) + parseInt(m[3] || 0, 10);
+}
+
+function median(arr) {
+  if (!arr.length) return 1;
+  const s = [...arr].sort((a, b) => a - b);
+  const mid = Math.floor(s.length / 2);
+  return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+function getModelId() {
+  if (state.model === "custom") return (state.customModel || "gemini-4-hydrogen").trim();
+  return state.model || "gemini-4-hydrogen";
+}
+
+/* ===================== CHANNEL SWITCHER ===================== */
+function switchChannel(chId) {
+  state.activeChannelId = chId;
+  saveState();
+  renderAll();
+  showToast("Switched to " + getCh().name);
+}
+
+function createChannel() {
+  const name = prompt("Naye YouTube Channel Profile ka naam likhein:");
+  if (!name || !name.trim()) return;
+  const id = "ch_" + Date.now();
+  state.channels.push({
+    id, name: name.trim(), ytHandle: "", ytChannelId: "", ytChannelInfo: null,
+    myVideos: [], competitors: [], cachedOutliers: [], dailyIdeas: null, chatHistory: [],
+    rules: {
+      niche: "", language: "American English",
+      title: "Short, curiosity-driven USA titles under 50 characters.",
+      desc: "Keyword-rich first 2 lines + story teaser + 3 hashtags.",
+      tags: "15-20 US search tags under 480 chars."
+    },
+    examples: []
+  });
+  state.activeChannelId = id;
+  saveState();
+  renderAll();
+  showToast("Channel created!");
+}
+
+function renameChannel() {
+  const ch = getCh();
+  const name = prompt("Channel ka naya naam:", ch.name);
+  if (!name || !name.trim()) return;
+  ch.name = name.trim();
+  saveState();
+  renderAll();
+}
+
+async function deleteChannel() {
+  if (state.channels.length <= 1) { showToast("Kam se kam 1 channel zaroori hai"); return; }
+  const ch = getCh();
+  if (!confirm('Channel "' + ch.name + '" aur uska saara data delete karein?')) return;
+  for (const item of getChannelKB(ch.id)) await removeKBItem(item.id);
+  await loadAllKB();
+  state.channels = state.channels.filter(c => c.id !== ch.id);
+  state.activeChannelId = state.channels[0].id;
+  saveState();
+  renderAll();
+  showToast("Channel deleted");
+}
+
+/* ===================== RENDER ALL ===================== */
+function renderAll() {
+  const ch = getCh();
+  const chKb = getChannelKB(ch.id);
+  const activeKb = chKb.filter(k => k.active);
+  const vidCount = (ch.myVideos || []).length;
+
+  document.getElementById("topKbStatus").textContent = vidCount + " Videos • " + activeKb.length + " KB Active";
+  ["topChannelSelect", "brainChannelSelect"].forEach(selId => {
+    const sel = document.getElementById(selId);
+    sel.innerHTML = "";
+    state.channels.forEach(c => {
+      const o = document.createElement("option");
+      o.value = c.id; o.textContent = c.name;
+      if (c.id === ch.id) o.selected = true;
+      sel.appendChild(o);
+    });
+  });
+
+  const hasGemini = (state.geminiKey || "").trim().length > 10;
+  const hasYt = (state.ytApiKey || "").trim().length > 10;
+  document.getElementById("connectDot").style.display = (!hasGemini || !hasYt) ? "block" : "none";
+
+  const gAlert = document.getElementById("globalAlert");
+  if (!hasGemini || !hasYt) {
+    const missing = [];
+    if (!hasGemini) missing.push("Gemini API Key");
+    if (!hasYt) missing.push("YouTube Data API v3 Key");
+    gAlert.innerHTML = '<strong>Setup Pending:</strong> Upar right mein Gear icon (<b>&#9881;</b>) par tap karke ' + missing.join(" aur ") + ' save karo.';
+    gAlert.style.display = "block";
+  } else {
+    gAlert.style.display = "none";
+  }
+
+  document.getElementById("geminiBadge").textContent = hasGemini ? "Connected" : "Not Set";
+  document.getElementById("geminiBadge").className = hasGemini ? "badge ok" : "badge";
+  document.getElementById("ytApiBadge").textContent = hasYt ? "Connected" : "Not Set";
+  document.getElementById("ytApiBadge").className = hasYt ? "badge ok" : "badge";
+  document.getElementById("oauthBadge").textContent = oauthAccessToken ? "Live OAuth" : "Not Connected";
+  document.getElementById("oauthBadge").className = oauthAccessToken ? "badge ok" : "badge";
+  document.getElementById("connectChName").textContent = ch.name;
+  document.getElementById("seoBrainBadge").textContent = activeKb.length + " KB • " + (ch.examples || []).length + " Ex";
+  document.getElementById("kbActiveBadge").textContent = activeKb.length + " Active";
+  document.getElementById("exCountBadge").textContent = (ch.examples || []).length + " Saved";
+
+  document.getElementById("geminiKeyInput").value = state.geminiKey || "";
+  document.getElementById("ytApiKeyInput").value = state.ytApiKey || "";
+  document.getElementById("oauthClientIdInput").value = state.oauthClientId || "";
+  document.getElementById("myChannelHandleInput").value = ch.ytHandle || ch.ytChannelId || "";
+
+  const mSel = document.getElementById("modelSelect");
+  const known = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.5-flash-lite"];
+  if (known.includes(state.model)) {
+    mSel.value = state.model;
+    document.getElementById("customModelBox").style.display = "none";
+  } else {
+    mSel.value = "custom";
+    document.getElementById("customModelBox").style.display = "block";
+    document.getElementById("customModelInput").value = state.customModel || state.model || "";
+  }
+
+  const r = ch.rules || {};
+  document.getElementById("ruleNiche").value = r.niche || "";
+  document.getElementById("ruleLanguage").value = r.language || "";
+  document.getElementById("ruleTitle").value = r.title || "";
+  document.getElementById("ruleDesc").value = r.desc || "";
+  document.getElementById("ruleTags").value = r.tags || "";
+
+  renderChatContextPills();
+  renderChatFeed();
+  renderCompetitors();
+  renderOutliersList();
+  renderDailyIdeas();
+  renderMyChannelDashboard();
+  renderKBList();
+  renderExamplesList();
+}
+
+/* ===================== CHANNEL AI CHAT (ASK ANYTHING) ===================== */
+function renderChatContextPills() {
+  const ch = getCh();
+  const chKb = getChannelKB(ch.id).filter(k => k.active);
+  const pills = [];
+  if (ch.ytChannelInfo) {
+    pills.push(`<span class="ctx-pill live">&#10003; ${escapeHtml(ch.ytChannelInfo.title)} (${fmtNum(ch.ytChannelInfo.subs)} subs)</span>`);
+  } else {
+    pills.push(`<span class="ctx-pill">Channel Not Synced</span>`);
+  }
+  const vLen = (ch.myVideos || []).length;
+  pills.push(`<span class="ctx-pill ${vLen ? 'live' : ''}">${vLen} Videos Loaded</span>`);
+  const oLen = (ch.cachedOutliers || []).length;
+  pills.push(`<span class="ctx-pill ${oLen ? 'live' : ''}">${oLen} Outliers</span>`);
+  pills.push(`<span class="ctx-pill ${chKb.length ? 'live' : ''}">${chKb.length} PDFs/Transcripts</span>`);
+  if (oauthAccessToken) pills.push(`<span class="ctx-pill live">OAuth Analytics ON</span>`);
+  document.getElementById("chatContextPills").innerHTML = pills.join("");
+}
+
+function renderChatFeed() {
+  const ch = getCh();
+  const feed = document.getElementById("chatFeed");
+  const hist = ch.chatHistory || [];
+  if (!hist.length) {
+    feed.innerHTML = `
+      <div class="chat-bubble ai">
+        <strong>Namaste! Main tumhara personal YouTube Channel AI Manager hoon (${escapeHtml(ch.name)}).</strong><br/><br/>
+        Mere paas tumhare synced channel stats, recent videos, scanned competitor outliers, aur Brain mein upload kiye saare PDFs/Transcripts ka live context rehta hai.<br/><br/>
+        Tum mujhse kuch bhi puch sakte ho—jaise video viral kyon nahi hua, script/hook likhwana, ya <b>&#128206;</b> icon se YT Studio ka screenshot bhej kar CTR/retention audit karwana!
+      </div>
+    `;
+    return;
+  }
+  feed.innerHTML = "";
+  hist.forEach((msg, idx) => {
+    const div = document.createElement("div");
+    div.className = "chat-bubble " + (msg.role === "user" ? "user" : "ai");
+    if (msg.role === "user") {
+      div.innerHTML = (msg.attachmentName ? `<div class="chat-att-tag">&#128206; ${escapeHtml(msg.attachmentName)}</div><br/>` : "") + escapeHtml(msg.text).replace(/\n/g, "<br/>");
+    } else {
+      div.innerHTML = renderLiteMarkdown(msg.text) + `
+        <div class="chat-bubble-footer">
+          <button class="btn btn-secondary btn-sm" style="padding:4px 9px; font-size:11px;" onclick="copyChatReply(${idx})">Copy</button>
+        </div>
+      `;
+    }
+    feed.appendChild(div);
+  });
+}
+
+function copyChatReply(idx) {
+  const ch = getCh();
+  if (ch.chatHistory[idx]) copyText(ch.chatHistory[idx].text, "Reply copied!");
+}
+
+function clearChatHistory() {
+  const ch = getCh();
+  if (!ch.chatHistory.length) return;
+  if (!confirm("Is channel ki AI chat history clear karein?")) return;
+  ch.chatHistory = [];
+  saveState();
+  renderChatFeed();
+  showToast("Chat cleared");
+}
+
+document.getElementById("chatFileInput").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  chatAttachmentFile = f;
+  document.getElementById("chatAttPreview").style.display = "flex";
+  document.getElementById("chatAttName").textContent = "Attached: " + f.name + " (" + (f.size / (1024 * 1024)).toFixed(1) + " MB)";
+});
+
+function clearChatAttachment() {
+  chatAttachmentFile = null;
+  document.getElementById("chatFileInput").value = "";
+  document.getElementById("chatAttPreview").style.display = "none";
+}
+
+function sendQuickPrompt(text) {
+  document.getElementById("chatInput").value = text;
+  sendChatMessage();
+}
+
+function buildFullChannelLiveContext(ch) {
+  const lines = [];
+  if (ch.ytChannelInfo) {
+    lines.push(`CONNECTED YOUTUBE CHANNEL: ${ch.ytChannelInfo.title} (ID: ${ch.ytChannelInfo.id || ch.ytHandle})`);
+    lines.push(`Stats -> Subscribers: ${ch.ytChannelInfo.subs} | Total Views: ${ch.ytChannelInfo.views} | Total Videos: ${ch.ytChannelInfo.videoCount}`);
+  } else {
+    lines.push(`CONNECTED YOUTUBE CHANNEL: Not synced yet (Creator can sync via Gear icon -> Connect).`);
+  }
+  if (oauthGeoSummary) {
+    lines.push(`LIVE 90-DAY TOP COUNTRIES (OAuth): ${oauthGeoSummary}`);
+  }
+  const vids = ch.myVideos || [];
+  if (vids.length) {
+    const med = Math.round(median(vids.map(v => v.views)));
+    lines.push(`\nRECENT CHANNEL VIDEOS (${vids.length} videos, Median Views: ${med}):`);
+    vids.slice(0, 25).forEach((v, i) => {
+      const oa = oauthAnalyticsMap[v.id];
+      const oaTxt = oa ? ` | AvgDur: ${oa.avgDur}s | AvgView%: ${oa.avgPct}% | WatchMins: ${oa.watchMins} | SubsGained: ${oa.subs}` : "";
+      lines.push(`${i + 1}. "${v.title}" | Views: ${v.views} | Likes: ${v.likes} | Comments: ${v.comments} | Dur: ${v.durationSec}s | Date: ${(v.publishedAt || "").slice(0, 10)}${oaTxt}`);
+    });
+  }
+  const outliers = ch.cachedOutliers || [];
+  if (outliers.length) {
+    lines.push(`\nTOP SCANNED COMPETITOR OUTLIERS IN NICHE:`);
+    outliers.slice(0, 15).forEach((v, i) => {
+      lines.push(`${i + 1}. [${v.outlierScore.toFixed(1)}x Outlier | ${fmtNum(v.views)} views vs ${fmtNum(v.channelMedian)} med] "${v.title}" (${v.channelTitle}, ${v.durationSec <= 62 ? "Short" : Math.round(v.durationSec / 60) + "m"})`);
+    });
+  }
+  return lines.join("\n");
+}
+
+async function sendChatMessage() {
+  if (chatSending) return;
+  const errBox = document.getElementById("chatError");
+  errBox.style.display = "none";
+
+  if (!state.geminiKey || state.geminiKey.trim().length < 10) {
+    errBox.textContent = "Pehle upar Gear icon (⚙) par tap karke apni Gemini API Key save karo.";
+    errBox.style.display = "block";
+    return;
+  }
+
+  const inp = document.getElementById("chatInput");
+  const text = inp.value.trim();
+  if (!text && !chatAttachmentFile) return;
+
+  const ch = getCh();
+  const attachedFile = chatAttachmentFile;
+  const promptText = text || "Is attached screenshot/video ka full analysis karo.";
+
+  // Push user message
+  ch.chatHistory.push({
+    role: "user",
+    text: promptText,
+    attachmentName: attachedFile ? attachedFile.name : ""
+  });
+  inp.value = "";
+  clearChatAttachment();
+  saveState();
+  renderChatFeed();
+
+  // Add typing indicator
+  const feed = document.getElementById("chatFeed");
+  const typing = document.createElement("div");
+  typing.className = "chat-bubble ai";
+  typing.id = "chatTypingBubble";
+  typing.innerHTML = '<em>Thinking with your channel data &amp; Brain...</em>';
+  feed.appendChild(typing);
+  window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+
+  chatSending = true;
+  document.getElementById("chatSendBtn").disabled = true;
+
+  try {
+    const chKb = getChannelKB(ch.id).filter(k => k.active);
+    const activeTranscripts = chKb.filter(k => k.type !== "pdf");
+    const includePdfs = document.getElementById("chatIncludePdfs").checked;
+    const activePdfs = includePdfs ? chKb.filter(k => k.type === "pdf" && k.base64) : [];
+
+    // Build multi-turn contents (last 12 messages)
+    const recentMsgs = ch.chatHistory.slice(-12);
+    const contents = [];
+
+    for (let i = 0; i < recentMsgs.length; i++) {
+      const m = recentMsgs[i];
+      const isLast = (i === recentMsgs.length - 1);
+      const parts = [];
+
+      if (isLast) {
+        // Attach active PDFs on current user turn
+        activePdfs.slice(0, 3).forEach(pdf => {
+          parts.push({ inlineData: { mimeType: "application/pdf", data: pdf.base64 } });
+        });
+        // Attach user screenshot/video if provided
+        if (attachedFile) {
+          if (attachedFile.type.startsWith("image/") || attachedFile.size <= 18 * 1024 * 1024) {
+            const b64 = await fileToBase64(attachedFile);
+            parts.push({ inlineData: { mimeType: attachedFile.type || "image/png", data: b64 } });
+          } else {
+            const up = await uploadLargeVideoToGemini(attachedFile, state.geminiKey, (a) => {
+              typing.innerHTML = "<em>" + escapeHtml(a) + "</em>";
+            });
+            parts.push({ fileData: { mimeType: up.mimeType, fileUri: up.uri } });
+          }
+        }
+      }
+
+      parts.push({ text: m.text });
+      contents.push({
+        role: m.role === "user" ? "user" : "model",
+        parts
+      });
+    }
+
+    const systemText = buildChannelSystemPrompt(ch, activeTranscripts) +
+      "\n\nLIVE CHANNEL ACCESS DATA (Use exact numbers, video titles & outlier trends when answering):\n" +
+      buildFullChannelLiveContext(ch) +
+      "\n\nCHAT STYLE: Reply directly, practically, and clearly in the same language the creator writes in (Hinglish/Hindi/English). Never invent analytics you don't see—if CTR or retention graph isn't synced, tell them they can tap the paperclip icon to attach a YT Studio screenshot.";
+
+    const modelId = getModelId();
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(state.geminiKey.trim())}`;
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemText }] },
+        contents,
+        generationConfig: { temperature: 0.75 }
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error ? data.error.message : JSON.stringify(data));
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!reply) throw new Error("Empty AI reply");
+
+    ch.chatHistory.push({ role: "model", text: reply });
+    if (ch.chatHistory.length > 40) ch.chatHistory = ch.chatHistory.slice(-40);
+    saveState();
+    renderChatFeed();
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+  } catch (e) {
+    const tb = document.getElementById("chatTypingBubble");
+    if (tb) tb.remove();
+    errBox.textContent = "AI Chat Error: " + e.message;
+    errBox.style.display = "block";
+  } finally {
+    chatSending = false;
+    document.getElementById("chatSendBtn").disabled = false;
+  }
+}
+
+document.getElementById("chatInput").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendChatMessage();
+  }
+});
+
+/* ===================== COMPETITORS & OUTLIERS ===================== */
+function renderCompetitors() {
+  const ch = getCh();
+  const list = ch.competitors || [];
+  document.getElementById("compCountBadge").textContent = list.length + " Creators";
+  const wrap = document.getElementById("competitorsList");
+  if (!list.length) {
+    wrap.innerHTML = '<div class="helper">Apni niche ke 3-5 top YouTubers ke @handle add karo.</div>';
+    return;
+  }
+  wrap.innerHTML = "";
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  list.forEach((c, idx) => {
+    const sp = document.createElement("span");
+    sp.className = "chip";
+    sp.innerHTML = escapeHtml(c.title || c.query) + ' <span style="color:#FF6B72; margin-left:5px;" onclick="removeCompetitor(' + idx + ')">&times;</span>';
+    chips.appendChild(sp);
+  });
+  wrap.appendChild(chips);
+}
+
+function addCompetitor() {
+  const inp = document.getElementById("newCompInput");
+  const val = inp.value.trim();
+  if (!val) return;
+  const ch = getCh();
+  ch.competitors = ch.competitors || [];
+  if (ch.competitors.some(c => c.query.toLowerCase() === val.toLowerCase())) { showToast("Already added!"); return; }
+  ch.competitors.push({ query: val, title: val, channelId: "", uploadsId: "" });
+  inp.value = "";
+  saveState();
+  renderCompetitors();
+  showToast("Competitor added!");
+}
+
+function removeCompetitor(idx) {
+  getCh().competitors.splice(idx, 1);
+  saveState();
+  renderCompetitors();
+}
+
+function setOutlierFilter(mode, el) {
+  outlierFilter = mode;
+  document.querySelectorAll("#outlierFilterChips .chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  renderOutliersList();
+}
+
+function renderOutliersList() {
+  const ch = getCh();
+  const all = ch.cachedOutliers || [];
+  const card = document.getElementById("outliersResultCard");
+  const wrap = document.getElementById("outliersList");
+  if (!all.length) { card.style.display = "none"; return; }
+  const minMult = parseFloat(document.getElementById("outlierMinMult").value || "2");
+  const filtered = all.filter(v => {
+    if (v.outlierScore < minMult) return false;
+    if (outlierFilter === "shorts" && v.durationSec > 62) return false;
+    if (outlierFilter === "long" && v.durationSec <= 62) return false;
+    return true;
+  });
+  card.style.display = "block";
+  document.getElementById("outliersFoundCount").textContent = filtered.length + " Outliers";
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="helper">Is filter par koi outlier nahi mila. Min multiplier kam karke dekho.</div>';
+    return;
+  }
+  wrap.innerHTML = "";
+  filtered.slice(0, 30).forEach(v => {
+    const div = document.createElement("div");
+    div.className = "video-card";
+    div.innerHTML = `
+      <img class="video-thumb" src="${escapeHtml(v.thumb)}" alt="" />
+      <div class="video-info">
+        <div class="video-title">${escapeHtml(v.title)}</div>
+        <div class="video-meta">
+          <span class="badge">${v.outlierScore.toFixed(1)}x</span>
+          <span>${escapeHtml(v.channelTitle)}</span>
+          <span>&bull; ${fmtNum(v.views)} views (Med: ${fmtNum(v.channelMedian)})</span>
+        </div>
+        <div class="row" style="margin-top:7px;">
+          <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank">Watch</a>
+          <button class="btn btn-secondary btn-sm" onclick="askChatAboutOutlier('${escapeHtml(v.title).replace(/'/g, "\\'")}')">Ask AI</button>
+          <button class="btn btn-secondary btn-sm" onclick="useOutlierForSEO('${escapeHtml(v.title).replace(/'/g, "\\'")}')">SEO</button>
+        </div>
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function askChatAboutOutlier(title) {
+  switchTab("chat");
+  document.getElementById("chatInput").value = `Ye outlier video viral gaya: "${title}". Is angle ko mere channel ke liye USA audience ke hisaab se kaise remake karun? Hook aur script concept do.`;
+  sendChatMessage();
+}
+
+function useOutlierForSEO(title) {
+  document.getElementById("seoScriptInput").value = "Remake/inspired by outlier viral angle: " + title;
+  switchTab("seo");
+}
+
+function renderDailyIdeas() {
+  const ch = getCh();
+  const wrap = document.getElementById("dailyIdeasWrap");
+  const list = document.getElementById("dailyIdeasList");
+  if (!ch.dailyIdeas || !ch.dailyIdeas.ideas || !ch.dailyIdeas.ideas.length) { wrap.style.display = "none"; return; }
+  wrap.style.display = "block";
+  document.getElementById("dailyIdeasDate").textContent = ch.dailyIdeas.date || "Today";
+  list.innerHTML = "";
+  ch.dailyIdeas.ideas.forEach((idea, idx) => {
+    const div = document.createElement("div");
+    div.className = "item-box";
+    div.innerHTML = `
+      <div class="row-between">
+        <div class="item-title">${idx + 1}. ${escapeHtml(idea.title)}</div>
+        <span class="badge ok">${escapeHtml(idea.format || "Viral")}</span>
+      </div>
+      <div class="item-sub"><b>Why USA Will Click:</b> ${escapeHtml(idea.why_viral)}</div>
+      <div class="item-sub"><b>3-Sec Hook:</b> ${escapeHtml(idea.hook)}</div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="copyText('${escapeHtml(idea.title).replace(/'/g, "\\'")}', 'Copied!')">Copy</button>
+        <button class="btn btn-secondary btn-sm" onclick="sendIdeaToSEO(${idx})">Full SEO</button>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function sendIdeaToSEO(idx) {
+  const idea = getCh().dailyIdeas.ideas[idx];
+  if (!idea) return;
+  document.getElementById("seoScriptInput").value = `Title Idea: ${idea.title}\nHook: ${idea.hook}\nAngle: ${idea.why_viral}`;
+  switchTab("seo");
+}
+
+async function scanAllOutliers() {
+  const errBox = document.getElementById("outlierError");
+  errBox.style.display = "none";
+  const ch = getCh();
+  if (!state.ytApiKey) { errBox.textContent = "Gear icon (⚙) mein YouTube Data API v3 Key daalo."; errBox.style.display = "block"; return; }
+  if (!ch.competitors || !ch.competitors.length) { errBox.textContent = "Kam se kam 1 competitor add karo."; errBox.style.display = "block"; return; }
+
+  const loader = document.getElementById("outlierLoader");
+  const btn = document.getElementById("scanOutliersBtn");
+  loader.style.display = "block"; btn.disabled = true;
+
+  try {
+    const allOutliers = [];
+    for (let i = 0; i < ch.competitors.length; i++) {
+      const comp = ch.competitors[i];
+      document.getElementById("outlierLoaderText").textContent = `Scanning ${comp.title || comp.query} (${i + 1}/${ch.competitors.length})...`;
+      if (!comp.uploadsId) {
+        const info = await ytResolveChannel(comp.query);
+        comp.title = info.title; comp.channelId = info.id; comp.uploadsId = info.uploadsPlaylistId;
+      }
+      const vids = await ytFetchRecentVideos(comp.uploadsId, 25);
+      const med = Math.max(median(vids.map(v => v.views)), 100);
+      vids.forEach(v => allOutliers.push({ ...v, channelTitle: comp.title, channelMedian: Math.round(med), outlierScore: v.views / med }));
+    }
+    allOutliers.sort((a, b) => b.outlierScore - a.outlierScore);
+    ch.cachedOutliers = allOutliers.slice(0, 60);
+    saveState();
+    renderAll();
+    showToast("Outliers updated & synced with AI Chat!");
+  } catch (e) {
+    errBox.textContent = "Error: " + e.message;
+    errBox.style.display = "block";
+  } finally {
+    loader.style.display = "none"; btn.disabled = false;
+  }
+}
+
+async function generateDailyIdeas() {
+  const errBox = document.getElementById("outlierError");
+  errBox.style.display = "none";
+  if (!state.geminiKey) { errBox.textContent = "Gear icon (⚙) mein Gemini API Key save karo."; errBox.style.display = "block"; return; }
+
+  const ch = getCh();
+  const outliers = (ch.cachedOutliers || []).slice(0, 15);
+  const loader = document.getElementById("outlierLoader");
+  const btn = document.getElementById("genDailyIdeasBtn");
+  loader.style.display = "block"; btn.disabled = true;
+  document.getElementById("outlierLoaderText").textContent = "AI Daily USA Viral Ideas bana raha hai...";
+
+  try {
+    const outlierSummary = outliers.length
+      ? outliers.map((v, i) => `${i + 1}. [${v.outlierScore.toFixed(1)}x | ${fmtNum(v.views)} views] "${v.title}" (${v.channelTitle})`).join("\n")
+      : "No live outliers scanned yet. Use niche & knowledge base.";
+    const myRecent = (ch.myVideos || []).slice(0, 8).map(v => `- "${v.title}" (${fmtNum(v.views)} views)`).join("\n");
+
+    const prompt = `Generate 6 fresh daily viral YouTube ideas for a USA audience using these competitor outliers, our recent videos, and all attached Knowledge Base PDFs/Transcripts.
+OUTLIERS:\n${outlierSummary}\nOUR RECENT:\n${myRecent || "None"}
+Return ONLY JSON:
+{"ideas":[{"title":"...","format":"Short" or "Long","why_viral":"...","hook":"...","inspired_by":"..."}]}`;
+
+    const parsed = await callGeminiWithBrain(prompt, [], true);
+    ch.dailyIdeas = { date: new Date().toLocaleDateString(), ideas: parsed.ideas || [] };
+    saveState();
+    renderDailyIdeas();
+    showToast("Daily Viral Ideas ready!");
+  } catch (e) {
+    errBox.textContent = "Error: " + e.message;
+    errBox.style.display = "block";
+  } finally {
+    loader.style.display = "none"; btn.disabled = false;
+  }
+}
+
+/* ===================== YOUTUBE DATA API v3 ===================== */
+function extractChannelQuery(raw) {
+  let s = (raw || "").trim();
+  if (!s) return null;
+  const hm = s.match(/@([A-Za-z0-9._-]+)/);
+  if (hm) return { type: "handle", value: hm[1] };
+  const cm = s.match(/(UC[A-Za-z0-9_-]{20,})/);
+  if (cm) return { type: "id", value: cm[1] };
+  if (s.startsWith("@")) return { type: "handle", value: s.slice(1) };
+  if (s.startsWith("UC") && s.length >= 22) return { type: "id", value: s };
+  return { type: "handle", value: s.replace(/^https?:\/\/(www\.)?youtube\.com\//i, "").replace(/^c\//i, "").replace(/\/.*$/, "") };
+}
+
+async function ytResolveChannel(queryStr) {
+  const key = (state.ytApiKey || "").trim();
+  if (!key) throw new Error("YouTube Data API v3 Key missing.");
+  const q = extractChannelQuery(queryStr);
+  if (!q) throw new Error("Valid @handle ya Channel ID daalo.");
+
+  let url = q.type === "id"
+    ? `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&id=${encodeURIComponent(q.value)}&key=${encodeURIComponent(key)}`
+    : `https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&forHandle=${encodeURIComponent(q.value)}&key=${encodeURIComponent(key)}`;
+
+  let res = await fetch(url);
+  let data = await res.json();
+  if (!res.ok) throw new Error(data.error ? data.error.message : "YouTube API Error");
+
+  if (!data.items || !data.items.length) {
+    const sRes = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&maxResults=1&q=${encodeURIComponent(q.value)}&key=${encodeURIComponent(key)}`);
+    const sData = await sRes.json();
+    if (!sData.items || !sData.items.length) throw new Error("Channel nahi mila: " + queryStr);
+    const cid = sData.items[0].id.channelId;
+    res = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&id=${encodeURIComponent(cid)}&key=${encodeURIComponent(key)}`);
+    data = await res.json();
+  }
+  const item = data.items[0];
+  return {
+    id: item.id, title: item.snippet.title,
+    subs: parseInt(item.statistics.subscriberCount || "0", 10),
+    views: parseInt(item.statistics.viewCount || "0", 10),
+    videoCount: parseInt(item.statistics.videoCount || "0", 10),
+    uploadsPlaylistId: item.contentDetails.relatedPlaylists.uploads
+  };
+}
+
+async function ytFetchRecentVideos(uploadsPlaylistId, maxResults) {
+  const key = (state.ytApiKey || "").trim();
+  const pRes = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId=${encodeURIComponent(uploadsPlaylistId)}&maxResults=${maxResults || 25}&key=${encodeURIComponent(key)}`);
+  const pData = await pRes.json();
+  if (!pRes.ok) throw new Error(pData.error ? pData.error.message : "Playlist error");
+  if (!pData.items || !pData.items.length) return [];
+  const ids = pData.items.map(i => i.contentDetails.videoId).filter(Boolean);
+  const vRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,statistics,contentDetails&id=${encodeURIComponent(ids.join(","))}&key=${encodeURIComponent(key)}`);
+  const vData = await vRes.json();
+  if (!vRes.ok) throw new Error(vData.error ? vData.error.message : "Videos error");
+  return (vData.items || []).map(v => ({
+    id: v.id, title: v.snippet.title, description: v.snippet.description || "",
+    tags: v.snippet.tags || [], publishedAt: v.snippet.publishedAt,
+    thumb: (v.snippet.thumbnails.medium || v.snippet.thumbnails.default || {}).url || "",
+    views: parseInt(v.statistics.viewCount || "0", 10),
+    likes: parseInt(v.statistics.likeCount || "0", 10),
+    comments: parseInt(v.statistics.commentCount || "0", 10),
+    durationSec: parseIsoDurationSec(v.contentDetails.duration)
+  }));
+}
+
+async function syncMyChannel() {
+  const ch = getCh();
+  const handleOrId = (ch.ytHandle || ch.ytChannelId || "").trim();
+  if (!state.ytApiKey || !handleOrId) {
+    showToast("Gear icon (⚙) mein YT API Key aur Channel Handle daalo");
+    switchTab("connect");
+    return;
+  }
+  try {
+    showToast("Syncing channel...");
+    const info = await ytResolveChannel(handleOrId);
+    ch.ytChannelId = info.id;
+    ch.ytChannelInfo = info;
+    ch.myVideos = await ytFetchRecentVideos(info.uploadsPlaylistId, 25);
+    saveState();
+    renderAll();
+    showToast("Channel synced (" + ch.myVideos.length + " videos)!");
+  } catch (e) {
+    showToast("Sync error: " + e.message);
+  }
+}
+
+/* ===================== AUDIT TAB ===================== */
+function renderMyChannelDashboard() {
+  const ch = getCh();
+  const summary = document.getElementById("myChannelSummary");
+  const statsGrid = document.getElementById("myChannelStatsGrid");
+  const sel = document.getElementById("auditVideoSelect");
+  const listCard = document.getElementById("myVideosListCard");
+  const listWrap = document.getElementById("myVideosList");
+
+  if (ch.ytChannelInfo) {
+    summary.innerHTML = '<b>' + escapeHtml(ch.ytChannelInfo.title) + '</b> connected';
+    statsGrid.style.display = "grid";
+    document.getElementById("statSubs").textContent = fmtNum(ch.ytChannelInfo.subs);
+    document.getElementById("statViews").textContent = fmtNum(ch.ytChannelInfo.views);
+    document.getElementById("statVids").textContent = fmtNum(ch.ytChannelInfo.videoCount);
+  } else {
+    summary.textContent = "Gear icon (⚙) mein apna YouTube Handle aur YouTube API Key daal kar Sync karo.";
+    statsGrid.style.display = "none";
+  }
+
+  sel.innerHTML = '<option value="">-- Channel ka video chuno ya niche likho --</option>';
+  const vids = ch.myVideos || [];
+  if (vids.length) {
+    listCard.style.display = "block";
+    document.getElementById("myVidsCount").textContent = vids.length + " Videos";
+    listWrap.innerHTML = "";
+    vids.forEach((v, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx); opt.textContent = v.title + " (" + fmtNum(v.views) + " views)";
+      sel.appendChild(opt);
+
+      const oa = oauthAnalyticsMap[v.id];
+      const oaText = oa ? ` • AvgView: ${oa.avgPct}%` : "";
+      const div = document.createElement("div");
+      div.className = "video-card";
+      div.innerHTML = `
+        <img class="video-thumb" src="${escapeHtml(v.thumb)}" alt="" />
+        <div class="video-info">
+          <div class="video-title">${escapeHtml(v.title)}</div>
+          <div class="video-meta"><span>${fmtNum(v.views)} views</span><span>&bull; ${fmtNum(v.likes)} likes</span><span>${escapeHtml(oaText)}</span></div>
+          <div class="row" style="margin-top:6px;">
+            <button class="btn btn-secondary btn-sm" onclick="selectVideoForAudit(${idx})">Audit</button>
+            <button class="btn btn-secondary btn-sm" onclick="askChatAboutMyVideo(${idx})">Ask AI</button>
+          </div>
+        </div>
+      `;
+      listWrap.appendChild(div);
+    });
+  } else {
+    listCard.style.display = "none";
+  }
+}
+
+function askChatAboutMyVideo(idx) {
+  const v = getCh().myVideos[idx];
+  if (!v) return;
+  switchTab("chat");
+  document.getElementById("chatInput").value = `Mere video "${v.title}" (${v.views} views, ${v.likes} likes, ${v.durationSec}s) ko analyze karo: ye zyada viral kyon nahi gaya aur isse kya seekh kar next video behtar banau?`;
+  sendChatMessage();
+}
+
+function selectVideoForAudit(idx) {
+  document.getElementById("auditVideoSelect").value = String(idx);
+  onAuditVideoPick();
+  window.scrollTo({ top: 180, behavior: "smooth" });
+}
+
+function onAuditVideoPick() {
+  const idx = document.getElementById("auditVideoSelect").value;
+  if (idx === "") return;
+  const v = getCh().myVideos[parseInt(idx, 10)];
+  if (!v) return;
+  const oa = oauthAnalyticsMap[v.id];
+  const oaStr = oa ? `\nOAuth -> Watch Mins: ${oa.watchMins}, Avg Dur: ${oa.avgDur}s, Avg View %: ${oa.avgPct}%` : "";
+  document.getElementById("auditManualTitle").value =
+`Title: ${v.title}
+Views: ${v.views} | Likes: ${v.likes} | Comments: ${v.comments} | Dur: ${v.durationSec}s
+Tags: ${(v.tags || []).join(", ")}${oaStr}`;
+}
+
+document.getElementById("studioShotInput").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  studioShotFile = f;
+  document.getElementById("studioShotZone").classList.add("active-file");
+  document.getElementById("studioShotLabel").textContent = "Screenshot Ready: " + f.name;
+});
+
+document.getElementById("auditVideoFileInput").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  auditVideoFile = f;
+  document.getElementById("auditVideoZone").classList.add("active-file");
+  document.getElementById("auditVideoFileLabel").textContent = "Video Ready: " + f.name;
+});
+
+async function runViralAudit() {
+  const errBox = document.getElementById("auditError"); errBox.style.display = "none";
+  if (!state.geminiKey) { errBox.textContent = "Gear icon (⚙) mein Gemini API Key save karo."; errBox.style.display = "block"; return; }
+  const infoText = document.getElementById("auditManualTitle").value.trim();
+  if (!infoText && !studioShotFile && !auditVideoFile) { errBox.textContent = "Video select karo, metrics likho ya screenshot upload karo."; errBox.style.display = "block"; return; }
+
+  const loader = document.getElementById("auditLoader");
+  const btn = document.getElementById("runAuditBtn");
+  loader.style.display = "block"; btn.disabled = true;
+  document.getElementById("auditResultWrap").style.display = "none";
+
+  try {
+    const extraParts = [];
+    if (studioShotFile) {
+      const b64 = await fileToBase64(studioShotFile);
+      extraParts.push({ inlineData: { mimeType: studioShotFile.type || "image/png", data: b64 } });
+    }
+    if (auditVideoFile) {
+      if (auditVideoFile.size <= 18 * 1024 * 1024) {
+        const b64 = await fileToBase64(auditVideoFile);
+        extraParts.push({ inlineData: { mimeType: auditVideoFile.type || "video/mp4", data: b64 } });
+      } else {
+        const up = await uploadLargeVideoToGemini(auditVideoFile, state.geminiKey, (a, b) => {
+          document.getElementById("auditLoaderText").textContent = a;
+          document.getElementById("auditLoaderSub").textContent = b;
+        });
+        extraParts.push({ fileData: { mimeType: up.mimeType, fileUri: up.uri } });
+      }
+    }
+    const ch = getCh();
+    const med = ch.myVideos && ch.myVideos.length ? Math.round(median(ch.myVideos.map(v => v.views))) : "Unknown";
+    const prompt = `Perform an A-to-Z YouTube Viral Audit in Hinglish for a USA-targeted creator.
+CHANNEL MEDIAN VIEWS: ${med}
+VIDEO DETAILS:\n${infoText || "(See screenshot/video)"}
+Return ONLY JSON:
+{"viral_score":".../10","main_bottleneck":"...","why_not_viral":["..."],"fix_now_steps":["..."],"next_video_blueprint":["..."],"better_titles":["..."],"hook_rewrite":"..."}`;
+
+    const res = await callGeminiWithBrain(prompt, extraParts, true);
+    document.getElementById("auditScoreBadge").textContent = (res.viral_score || "Audit") + " • " + (res.main_bottleneck || "");
+    document.getElementById("auditReportContent").innerHTML = `
+      <div class="item-box"><div class="item-title" style="color:#FF6B72;">Kyon Viral Nahi Hua</div><div class="item-sub">${(res.why_not_viral || []).map(x => "&bull; " + escapeHtml(x)).join("<br/>")}</div></div>
+      <div class="item-box"><div class="item-title" style="color:#4ADE80;">Abhi Kya Fix Karein</div><div class="item-sub">${(res.fix_now_steps || []).map(x => "&bull; " + escapeHtml(x)).join("<br/>")}</div></div>
+      <div class="item-box"><div class="item-title" style="color:#93C5FD;">Next Video USA Blueprint</div><div class="item-sub">${(res.next_video_blueprint || []).map(x => "&bull; " + escapeHtml(x)).join("<br/>")}</div></div>
+      <div class="item-box"><div class="item-title">Better Titles</div><div class="item-sub">${(res.better_titles || []).map(t => '<div style="margin-top:4px;"><b>' + escapeHtml(t) + '</b></div>').join("")}</div></div>
+      <div class="item-box"><div class="item-title">3-Sec Hook Rewrite</div><div class="item-sub">${escapeHtml(res.hook_rewrite || "")}</div></div>
+    `;
+    document.getElementById("auditResultWrap").style.display = "block";
+    showToast("Audit ready!");
+  } catch (e) {
+    errBox.textContent = "Error: " + e.message;
+    errBox.style.display = "block";
+  } finally {
+    loader.style.display = "none"; btn.disabled = false;
+  }
+}
+
+/* ===================== SEO STUDIO ===================== */
+document.getElementById("seoVideoInput").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  seoVideoFile = f;
+  document.getElementById("seoVideoZone").classList.add("active-file");
+  document.getElementById("seoVideoLabel").textContent = "Video Selected (Tap to change)";
+  document.getElementById("seoVideoMeta").style.display = "flex";
+  document.getElementById("seoVideoInfo").textContent = f.name + " (" + (f.size / (1024 * 1024)).toFixed(2) + " MB)";
+});
+
+function clearSeoVideo() {
+  seoVideoFile = null;
+  document.getElementById("seoVideoInput").value = "";
+  document.getElementById("seoVideoZone").classList.remove("active-file");
+  document.getElementById("seoVideoLabel").textContent = "Tap to Select Video (MP4 / MOV)";
+  document.getElementById("seoVideoMeta").style.display = "none";
+}
+
+async function generateFullSEO() {
+  const errBox = document.getElementById("seoError"); errBox.style.display = "none";
+  if (!state.geminiKey) { errBox.textContent = "Gear icon (⚙) mein Gemini API Key save karo."; errBox.style.display = "block"; return; }
+  const script = document.getElementById("seoScriptInput").value.trim();
+  if (!seoVideoFile && !script) { errBox.textContent = "Video select karo ya Script/Topic likho."; errBox.style.display = "block"; return; }
+
+  const loader = document.getElementById("seoLoader");
+  const btn = document.getElementById("genSeoBtn");
+  loader.style.display = "block"; btn.disabled = true;
+  document.getElementById("seoResultWrap").style.display = "none";
+
+  try {
+    const extraParts = [];
+    if (seoVideoFile) {
+      if (seoVideoFile.size <= 18 * 1024 * 1024) {
+        const b64 = await fileToBase64(seoVideoFile);
+        extraParts.push({ inlineData: { mimeType: seoVideoFile.type || "video/mp4", data: b64 } });
+      } else {
+        const up = await uploadLargeVideoToGemini(seoVideoFile, state.geminiKey, (a, b) => {
+          document.getElementById("seoLoaderText").textContent = a;
+          document.getElementById("seoLoaderSub").textContent = b;
+        });
+        extraParts.push({ fileData: { mimeType: up.mimeType, fileUri: up.uri } });
+      }
+    }
+    const fmt = document.getElementById("seoFormatSelect").value;
+    const prompt = `Generate complete YouTube packaging following our Channel Training Rules and Knowledge Base.
+FORMAT: ${fmt}\nNOTES:\n${script || "(Analyze video directly)"}
+Return ONLY JSON:
+{"summary":"...","titles":[{"title":"...","angle":"..."}],"description":"...","tags":["..."],"hashtags":["#..."],"pinned_comment":"..."}
+Give 6 titles. Keep comma-joined tags under 485 chars.`;
+
+    const res = await callGeminiWithBrain(prompt, extraParts, true);
+    lastSeoResult = res;
+    renderSeoResult(res);
+    showToast("SEO Generated!");
+  } catch (e) {
+    errBox.textContent = "Error: " + e.message;
+    errBox.style.display = "block";
+  } finally {
+    loader.style.display = "none"; btn.disabled = false;
+  }
+}
+
+function renderSeoResult(res) {
+  document.getElementById("seoResultWrap").style.display = "block";
+  const tWrap = document.getElementById("seoTitlesList"); tWrap.innerHTML = "";
+  (res.titles || []).forEach((t, idx) => {
+    const str = typeof t === "string" ? t : t.title;
+    const ang = typeof t === "string" ? "" : (t.angle || "");
+    const div = document.createElement("div");
+    div.className = "item-box row-between";
+    div.innerHTML = `
+      <div style="flex:1; min-width:0;"><div class="item-title">${escapeHtml(str)}</div><div class="item-sub">${escapeHtml(ang)} &bull; ${str.length} chars</div></div>
+      <div class="row"><button class="btn btn-secondary btn-sm" onclick="copySeoTitle(${idx})">Copy</button><button class="btn btn-secondary btn-sm" onclick="trainFromSeo(${idx})">&#9733;</button></div>
+    `;
+    tWrap.appendChild(div);
+  });
+  document.getElementById("seoDescOut").textContent = res.description || "";
+  const tagsArr = Array.isArray(res.tags) ? res.tags : String(res.tags || "").split(",").map(s => s.trim()).filter(Boolean);
+  const tagsStr = tagsArr.join(", ");
+  document.getElementById("seoTagsOut").textContent = tagsStr;
+  document.getElementById("seoTagsCount").textContent = "(" + tagsStr.length + "/500)";
+  const hWrap = document.getElementById("seoHashtagsOut"); hWrap.innerHTML = "";
+  const hArr = Array.isArray(res.hashtags) ? res.hashtags : String(res.hashtags || "").split(/\s+/).filter(Boolean);
+  hArr.forEach(h => {
+    const tag = h.startsWith("#") ? h : "#" + h;
+    const sp = document.createElement("span"); sp.className = "chip"; sp.textContent = tag;
+    sp.onclick = () => copyText(tag, "Copied " + tag);
+    hWrap.appendChild(sp);
+  });
+  document.getElementById("seoPinnedOut").textContent = "Pinned Comment: " + (res.pinned_comment || "");
+}
+
+function copySeoTitle(idx) { const t = lastSeoResult && lastSeoResult.titles[idx]; if (t) copyText(typeof t === "string" ? t : t.title, "Title copied!"); }
+function copySeoHashtags() {
+  if (!lastSeoResult || !lastSeoResult.hashtags) return;
+  const h = Array.isArray(lastSeoResult.hashtags) ? lastSeoResult.hashtags : [lastSeoResult.hashtags];
+  copyText(h.map(x => x.startsWith("#") ? x : "#" + x).join(" "), "Hashtags copied!");
+}
+function trainFromSeo(idx) {
+  if (!lastSeoResult || !lastSeoResult.titles[idx]) return;
+  const t = lastSeoResult.titles[idx];
+  const ch = getCh(); ch.examples = ch.examples || [];
+  ch.examples.unshift({
+    id: "ex_" + Date.now(), topic: lastSeoResult.summary || "Trained Video",
+    title: typeof t === "string" ? t : t.title,
+    desc: (lastSeoResult.description || "").slice(0, 220),
+    tags: (Array.isArray(lastSeoResult.tags) ? lastSeoResult.tags.join(", ") : "")
+  });
+  saveState(); renderAll(); showToast("Saved to AI Training!");
+}
+
+/* ===================== BRAIN (PDFs, TRANSCRIPTS & RULES) ===================== */
+function renderKBList() {
+  const list = getChannelKB(getCh().id);
+  const wrap = document.getElementById("kbList");
+  if (!list.length) { wrap.innerHTML = '<div class="helper">Abhi koi PDF ya Transcript add nahi hua hai.</div>'; return; }
+  wrap.innerHTML = "";
+  list.forEach(item => {
+    const div = document.createElement("div"); div.className = "kb-item";
+    const info = item.type === "pdf" ? "PDF • " + ((item.sizeBytes || 0) / (1024 * 1024)).toFixed(2) + " MB" : "Transcript • " + (item.text ? item.text.length : 0) + " chars";
+    div.innerHTML = `
+      <div class="kb-left">
+        <input type="checkbox" class="toggle-cb" ${item.active ? "checked" : ""} onchange="toggleKBItem('${item.id}', this.checked)" />
+        <div style="min-width:0;"><div class="kb-title">${escapeHtml(item.title)}</div><div class="kb-meta">${escapeHtml(info)}</div></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteKB('${item.id}')">Del</button>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function renderExamplesList() {
+  const list = getCh().examples || [];
+  const wrap = document.getElementById("examplesList");
+  if (!list.length) { wrap.innerHTML = '<div class="helper">Koi example saved nahi hai.</div>'; return; }
+  wrap.innerHTML = "";
+  list.forEach((ex, idx) => {
+    const div = document.createElement("div"); div.className = "item-box";
+    div.innerHTML = `
+      <div class="row-between"><div class="item-title">${escapeHtml(ex.title)}</div><button class="btn btn-danger btn-sm" onclick="deleteExample(${idx})">Del</button></div>
+      ${ex.topic ? '<div class="item-sub"><b>Topic:</b> ' + escapeHtml(ex.topic) + '</div>' : ''}
+      ${ex.desc ? '<div class="item-sub"><b>Desc:</b> ' + escapeHtml(ex.desc) + '</div>' : ''}
+      ${ex.tags ? '<div class="item-sub"><b>Tags:</b> ' + escapeHtml(ex.tags) + '</div>' : ''}
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+document.getElementById("pdfFileInput").addEventListener("change", async e => {
+  const files = Array.from(e.target.files || []);
+  const ch = getCh();
+  for (const f of files) {
+    if (f.name.toLowerCase().endsWith(".pdf")) {
+      if (f.size > 15 * 1024 * 1024) { showToast(f.name + " >15MB, compress karo"); continue; }
+      const b64 = await fileToBase64(f);
+      await putKBItem({ id: "kb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), channelId: ch.id, type: "pdf", title: f.name, mimeType: "application/pdf", base64: b64, sizeBytes: f.size, active: true });
+    } else {
+      const txt = await f.text();
+      await putKBItem({ id: "kb_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), channelId: ch.id, type: "transcript", title: f.name, text: txt, active: true });
+    }
+  }
+  e.target.value = "";
+  await loadAllKB(); renderAll(); showToast("Added to AI Brain!");
+});
+
+async function addTranscriptKnowledge() {
+  const title = document.getElementById("trTitle").value.trim() || "YouTube Transcript";
+  const url = document.getElementById("trUrl").value.trim();
+  const text = document.getElementById("trText").value.trim();
+  if (!text) { showToast("Transcript paste karo"); return; }
+  await putKBItem({ id: "kb_" + Date.now(), channelId: getCh().id, type: "transcript", title, url, text, active: true });
+  document.getElementById("trTitle").value = ""; document.getElementById("trUrl").value = ""; document.getElementById("trText").value = "";
+  await loadAllKB(); renderAll(); showToast("Saved to AI Brain!");
+}
+
+async function toggleKBItem(id, checked) {
+  const item = kbItems.find(k => k.id === id);
+  if (!item) return;
+  item.active = checked;
+  await putKBItem(item); renderAll();
+}
+
+async function deleteKB(id) { await removeKBItem(id); await loadAllKB(); renderAll(); }
+
+function saveChannelRules() {
+  getCh().rules = {
+    niche: document.getElementById("ruleNiche").value,
+    language: document.getElementById("ruleLanguage").value,
+    title: document.getElementById("ruleTitle").value,
+    desc: document.getElementById("ruleDesc").value,
+    tags: document.getElementById("ruleTags").value
+  };
+  saveState();
+}
+
+function addTrainingExample() {
+  const title = document.getElementById("exTitle").value.trim();
+  if (!title) { showToast("Winning Title likho"); return; }
+  const ch = getCh(); ch.examples = ch.examples || [];
+  ch.examples.unshift({
+    id: "ex_" + Date.now(), topic: document.getElementById("exTopic").value.trim(),
+    title, desc: document.getElementById("exDesc").value.trim(), tags: document.getElementById("exTags").value.trim()
+  });
+  document.getElementById("exTopic").value = ""; document.getElementById("exTitle").value = "";
+  document.getElementById("exDesc").value = ""; document.getElementById("exTags").value = "";
+  saveState(); renderAll(); showToast("Example saved!");
+}
+
+function deleteExample(idx) { getCh().examples.splice(idx, 1); saveState(); renderAll(); }
+
+/* ===================== GEMINI CORE ===================== */
+function buildChannelSystemPrompt(ch, activeTranscripts) {
+  const r = ch.rules || {};
+  const exBlock = (ch.examples || []).slice(0, 12).map((e, i) =>
+    `Example ${i + 1}:\n- Topic: ${e.topic || "-"}\n- Title: ${e.title}\n- Description: ${e.desc || "-"}\n- Tags: ${e.tags || "-"}`
+  ).join("\n\n") || "None yet.";
+  const kbTextBlock = activeTranscripts.map((t, i) =>
+    `--- KNOWLEDGE ${i + 1}: ${t.title} ---\n${(t.text || "").slice(0, 18000)}`
+  ).join("\n\n") || "No transcripts active.";
+
+  return `You are the dedicated AI YouTube Channel Manager, Growth Strategist & Copywriter for "${ch.name}".
+CHANNEL RULES:
+- Niche & USA Audience: ${r.niche || "USA YouTube Audience"}
+- Language & Tone: ${r.language || "American English"}
+- Title Rules: ${r.title || "High-CTR, curiosity-driven"}
+- Description Rules: ${r.desc || "SEO hook + CTA"}
+- Tags & Audit Benchmarks: ${r.tags || "US keywords under 480 chars"}
+
+WINNING EXAMPLES:
+${exBlock}
+
+UPLOADED TRANSCRIPTS & NOTES:
+${kbTextBlock}
+Apply both the text knowledge above AND any attached PDF files.`;
+}
+
+async function callGeminiWithBrain(userPrompt, extraParts, expectJson) {
+  const apiKey = (state.geminiKey || "").trim();
+  const ch = getCh();
+  const activeKb = getChannelKB(ch.id).filter(k => k.active);
+  const activeTranscripts = activeKb.filter(k => k.type !== "pdf");
+  const activePdfs = activeKb.filter(k => k.type === "pdf" && k.base64);
+
+  const parts = [];
+  activePdfs.slice(0, 3).forEach(pdf => parts.push({ inlineData: { mimeType: "application/pdf", data: pdf.base64 } }));
+  (extraParts || []).forEach(p => parts.push(p));
+  parts.push({ text: userPrompt });
+
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(getModelId())}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    systemInstruction: { parts: [{ text: buildChannelSystemPrompt(ch, activeTranscripts) }] },
+    contents: [{ role: "user", parts }],
+    generationConfig: { temperature: 0.75 }
+  };
+  if (expectJson) body.generationConfig.responseMimeType = "application/json";
+
+  const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ? data.error.message : JSON.stringify(data));
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) throw new Error("Empty AI response");
+  if (!expectJson) return text;
+  return JSON.parse(text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+}
+
+async function uploadLargeVideoToGemini(file, apiKey, onStatus) {
+  const mimeType = file.type || "video/mp4";
+  onStatus("Uploading large video...", (file.size / (1024 * 1024)).toFixed(1) + " MB");
+  const initRes = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${encodeURIComponent(apiKey)}`, {
+    method: "POST",
+    headers: {
+      "X-Goog-Upload-Protocol": "resumable", "X-Goog-Upload-Command": "start",
+      "X-Goog-Upload-Header-Content-Length": String(file.size), "X-Goog-Upload-Header-Content-Type": mimeType,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ file: { display_name: file.name } })
+  });
+  if (!initRes.ok) throw new Error("Upload init failed");
+  const uploadUrl = initRes.headers.get("x-goog-upload-url");
+  if (!uploadUrl) throw new Error("WebView blocked large upload; try <18MB video.");
+  const upRes = await fetch(uploadUrl, { method: "POST", headers: { "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize" }, body: file });
+  if (!upRes.ok) throw new Error("Upload failed");
+  const fd = await upRes.json();
+  const fObj = fd.file || fd;
+  let st = fObj.state, tries = 0;
+  while (st === "PROCESSING" && tries < 35) {
+    tries++;
+    onStatus("Processing video frames...", (tries * 3) + "s");
+    await new Promise(r => setTimeout(r, 3000));
+    const ck = await fetch(`https://generativelanguage.googleapis.com/v1beta/${fObj.name}?key=${encodeURIComponent(apiKey)}`);
+    if (ck.ok) { const j = await ck.json(); st = j.state; if (st === "FAILED") throw new Error("Processing failed"); }
+  }
+  return { uri: fObj.uri, mimeType: fObj.mimeType || mimeType };
+}
+
+/* ===================== CONNECT, OAUTH & BACKUP ===================== */
+function saveGlobalSettings(notify) {
+  state.geminiKey = document.getElementById("geminiKeyInput").value.trim();
+  state.oauthClientId = document.getElementById("oauthClientIdInput").value.trim();
+  const mSel = document.getElementById("modelSelect").value;
+  if (mSel === "custom") {
+    document.getElementById("customModelBox").style.display = "block";
+    state.customModel = document.getElementById("customModelInput").value.trim();
+    state.model = "custom";
+  } else {
+    document.getElementById("customModelBox").style.display = "none";
+    state.model = mSel;
+  }
+  saveState(); renderAll();
+  if (notify) showToast("Settings saved!");
+}
+
+async function saveYouTubeSetup() {
+  state.ytApiKey = document.getElementById("ytApiKeyInput").value.trim();
+  const ch = getCh();
+  ch.ytHandle = document.getElementById("myChannelHandleInput").value.trim();
+  saveState(); renderAll();
+  if (state.ytApiKey && ch.ytHandle) await syncMyChannel(); else showToast("Saved!");
+}
+
+function connectYouTubeOAuth() {
+  const clientId = (state.oauthClientId || "").trim();
+  if (!clientId) { showToast("OAuth Web Client ID daalo"); return; }
+  if (location.protocol !== "https:" && location.hostname !== "localhost") {
+    showToast("OAuth sirf HTTPS hosted link par chalta hai"); return;
+  }
+  const runAuth = () => {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly",
+      callback: async (resp) => {
+        if (resp.error) { showToast("OAuth Error: " + resp.error); return; }
+        oauthAccessToken = resp.access_token;
+        renderAll(); await fetchOAuthAnalytics();
+      }
+    });
+    client.requestAccessToken();
+  };
+  if (window.google && google.accounts && google.accounts.oauth2) runAuth();
+  else {
+    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client";
+    s.onload = runAuth; s.onerror = () => showToast("OAuth load failed");
+    document.head.appendChild(s);
+  }
+}
+
+async function fetchOAuthAnalytics() {
+  if (!oauthAccessToken) return;
+  try {
+    const end = new Date().toISOString().slice(0, 10);
+    const start = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+    const url = `https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=${start}&endDate=${end}&metrics=views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,subscribersGained&dimensions=video&sort=-views&maxResults=25`;
+    const res = await fetch(url, { headers: { Authorization: "Bearer " + oauthAccessToken } });
+    const data = await res.json();
+    if (data.rows) {
+      oauthAnalyticsMap = {};
+      data.rows.forEach(r => {
+        oauthAnalyticsMap[r[0]] = { views: r[1], watchMins: Math.round(r[2]), avgDur: Math.round(r[3]), avgPct: Number(r[4]).toFixed(1), subs: r[5] };
+      });
+    }
+    const gUrl = `https://youtubeanalytics.googleapis.com/v2/reports?ids=channel==MINE&startDate=${start}&endDate=${end}&metrics=views,averageViewPercentage&dimensions=country&sort=-views&maxResults=5`;
+    const gRes = await fetch(gUrl, { headers: { Authorization: "Bearer " + oauthAccessToken } });
+    const gData = await gRes.json();
+    if (gData.rows && gData.rows.length) {
+      oauthGeoSummary = gData.rows.map(r => `${r[0]}: ${fmtNum(r[1])} (${Number(r[2]).toFixed(0)}% ret)`).join(" • ");
+      const b = document.getElementById("oauthStatsBanner");
+      b.innerHTML = "<b>Live 90-Day Top Countries:</b> " + escapeHtml(oauthGeoSummary);
+      b.style.display = "block";
+    }
+    renderAll(); showToast("Live OAuth Analytics synced!");
+  } catch (e) { showToast("Analytics error: " + e.message); }
+}
+
+function exportBackup() {
+  const copy = JSON.parse(JSON.stringify(state));
+  delete copy.geminiKey; delete copy.ytApiKey;
+  const payload = { state: copy, transcripts: kbItems.filter(k => k.type !== "pdf") };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = "CreatorAI_Growth_OS_Backup.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Backup downloaded!");
+}
+
+function importBackup(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    try {
+      const p = JSON.parse(r.result);
+      if (p.state && p.state.channels) { state.channels = p.state.channels; state.activeChannelId = p.state.activeChannelId || p.state.channels[0].id; saveState(); }
+      if (Array.isArray(p.transcripts)) { for (const t of p.transcripts) await putKBItem(t); }
+      await loadAllKB(); renderAll(); showToast("Backup restored!");
+    } catch (err) { showToast("Import error: " + err.message); }
+  };
+  r.readAsText(f); e.target.value = "";
+}
+
+/* ===================== BOOT ===================== */
+(async function boot() {
+  await loadAllKB();
+  renderAll();
+  switchTab("chat");
+})();
+</script>
+</body>
+</html>
